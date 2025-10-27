@@ -4,16 +4,25 @@
   {{ 'component-menu-drawer.css' | asset_url | stylesheet_tag }}
   {{ 'component-cart-notification.css' | asset_url | stylesheet_tag }}
   {{ 'component-cart-items.css' | asset_url | stylesheet_tag }}
+  {%- if section.settings.enable_image_banner_detection -%}
+    {{ 'component-header-image-banner.css' | asset_url | stylesheet_tag }}
+  {%- endif -%}
 {%- else -%}
   <link rel="stylesheet" href="{{ 'component-search.css' | asset_url }}" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="{{ 'component-menu-drawer.css' | asset_url }}" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="{{ 'component-cart-notification.css' | asset_url }}" media="print" onload="this.media='all'">
   <link rel="stylesheet" href="{{ 'component-cart-items.css' | asset_url }}" media="print" onload="this.media='all'">
+  {%- if section.settings.enable_image_banner_detection -%}
+    <link rel="stylesheet" href="{{ 'component-header-image-banner.css' | asset_url }}" media="print" onload="this.media='all'">
+  {%- endif -%}
 
   <noscript>{{ 'component-search.css' | asset_url | stylesheet_tag }}</noscript>
   <noscript>{{ 'component-menu-drawer.css' | asset_url | stylesheet_tag }}</noscript>
   <noscript>{{ 'component-cart-notification.css' | asset_url | stylesheet_tag }}</noscript>
   <noscript>{{ 'component-cart-items.css' | asset_url | stylesheet_tag }}</noscript>
+  {%- if section.settings.enable_image_banner_detection -%}
+    <noscript>{{ 'component-header-image-banner.css' | asset_url | stylesheet_tag }}</noscript>
+  {%- endif -%}
 {%- endif -%}
 
 {%- liquid
@@ -159,12 +168,74 @@
       padding: {{ section.settings.spacing }}rem 3rem;
     }
   }
+
+  {%- if section.settings.enable_image_banner_detection -%}
+  /* Styles for header when Image Banner is detected below */
+  .header--with-image-banner {
+    /* Add your custom styles here */
+    /* Example: Make header transparent or change background */
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  
+  .header--with-image-banner .header {
+    /* Adjust header padding when banner is below */
+    padding-bottom: 0.5rem;
+  }
+  
+  /* Styles for Image Banner when detected below header */
+  .banner--below-header {
+    /* Add your custom styles here */
+    /* Example: Adjust margin or positioning */
+    margin-top: -1rem;
+  }
+  {%- endif -%}
 {% endstyle %}
 
 <script src="{{ 'details-modal.js' | asset_url }}" defer="defer"></script>
 <script src="{{ 'cart-notification.js' | asset_url }}" defer="defer"></script>
 {%- if settings.cart_drawer_enabled -%}
   <script src="{{ 'cart-drawer.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- if section.settings.enable_image_banner_detection -%}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Function to detect if Image Banner is below header
+  function detectImageBanner() {
+    const header = document.querySelector('.header-wrapper');
+    if (!header) return;
+    
+    // Look for Image Banner sections
+    const imageBanners = document.querySelectorAll('.section-image-banner, .banner');
+    
+    if (imageBanners.length > 0) {
+      // Check if any Image Banner is immediately after the header
+      const headerRect = header.getBoundingClientRect();
+      const headerBottom = headerRect.bottom;
+      
+      imageBanners.forEach(function(banner) {
+        const bannerRect = banner.getBoundingClientRect();
+        const bannerTop = bannerRect.top;
+        
+        // If banner is close to header (within 50px), consider it "below" header
+        if (bannerTop - headerBottom < 50) {
+          header.classList.add('header--with-image-banner');
+          banner.classList.add('banner--below-header');
+        }
+      });
+    }
+  }
+  
+  // Run detection on load and resize
+  detectImageBanner();
+  window.addEventListener('resize', detectImageBanner);
+  
+  // Also run after a short delay to catch dynamically loaded content
+  setTimeout(detectImageBanner, 1000);
+});
+</script>
 {%- endif -%}
 
 {%- if section.settings.search != 'off' -%}
@@ -720,6 +791,17 @@
       "default": true,
       "info": "Customer accounts must also be enabled in the admin area.",
       "label": "Show customer account icon on desktop"
+    },
+    {
+      "type": "header",
+      "content": "Image Banner Detection"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_image_banner_detection",
+      "default": false,
+      "label": "Enable special styling when Image Banner is below header",
+      "info": "This will add special classes and styling when an Image Banner section is detected below the header."
     },
     {
       "type": "header",
