@@ -1,0 +1,206 @@
+{% assign block = blocks_item %}
+{%- if block.settings.pdf_file != blank -%}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.min.js" defer="defer"></script>  
+  <div class="pdf-file-viewer-{{ block.id }} page-width section-{{ block.id }}-padding" style="position: relative;">
+    <div class="pdf-container-wrapper-{{ block.id }}">
+      <div class="zoom-controls-{{ block.id }}">
+        <button class="zoom-in-{{ block.id }}">
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <circle cx="15" cy="15" r="15" fill="rgba(0, 0, 0, 0.5)"/>
+            <line x1="8" y1="15" x2="22" y2="15" stroke="white" stroke-width="2"/>
+            <line x1="15" y1="8" x2="15" y2="22" stroke="white" stroke-width="2"/>
+          </svg>
+        </button>
+        <button class="zoom-out-{{ block.id }}">
+          <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+            <circle cx="15" cy="15" r="15" fill="rgba(0, 0, 0, 0.5)"/>
+            <line x1="8" y1="15" x2="22" y2="15" stroke="white" stroke-width="2"/>
+          </svg>
+        </button>
+      </div>
+      <div class="pdf-container-{{ block.id }}">
+        <div id="pdf-viewer-{{ block.id }}" style="position: relative;"></div>
+      </div>
+    </div>
+  </div>
+  
+  {%- style -%}
+    .section-{{ section.id }}-padding {
+      padding-top: {{ section.settings.padding_top | times: 0.75 | round: 0 }}px;
+      padding-bottom: {{ section.settings.padding_bottom | times: 0.75 | round: 0 }}px;
+    }
+  
+    @media screen and (min-width: 750px) {
+      .section-{{ section.id }}-padding {
+        padding-top: {{ section.settings.padding_top }}px;
+        padding-bottom: {{ section.settings.padding_bottom }}px;
+      }
+    }
+  
+    .pdf-container-wrapper-{{ section.id }} {
+      position: relative;
+      width: {{ section.settings.width }}%; 
+      margin: 0 auto;
+    }
+  
+    .pdf-container-{{ section.id }} {
+      position: relative;
+      overflow-y: scroll;
+      -webkit-overflow-scrolling: touch;
+      height: 70vh;
+      min-height: 400px;
+    }
+  
+    @media (max-width: 749px) {
+
+    .pdf-container-wrapper-{{ section.id }} {
+      position: relative;
+      width: 100%; 
+      margin: 0 auto;
+    }
+      
+      .pdf-container-{{ block.id }} {
+        height: {{ block.settings.mobile_height }}px;
+      }
+    }
+  
+    .pdf-container-{{ block.id }}::-webkit-scrollbar {
+      width: 8px;
+    }
+  
+    .pdf-container-{{ block.id }}::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.6);
+      border-radius: 10px;
+    }
+  
+    .pdf-container-{{ block.id }}::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.1);
+    }
+  
+    .pdf-container-{{ block.id }}::-webkit-scrollbar-thumb:hover {
+      background-color: rgba(0, 0, 0, 0.8);
+    }
+  
+    .zoom-controls-{{ block.id }} {
+      position: absolute;
+      top: 10px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 1000;
+    }
+    
+    @media (max-width: 749px) {
+      .zoom-controls-{{ block.id }} {
+        right: 15px; /* Different position for mobile devices */
+      }
+    }
+    
+    @media (min-width: 750px) and (max-width: 989px) {
+      .zoom-controls-{{ block.id }} {
+        right: 20px; /* Different position for tablets */
+      }
+    }
+  
+    .zoom-controls-{{ block.id }} button {
+      padding: 0;
+      border: none;
+      background: none;
+      cursor: pointer;
+      transition: opacity 0.3s ease;
+    }
+  
+    .zoom-controls-{{ block.id }} button:hover {
+      opacity: 0.8;
+    }
+  {%- endstyle -%}
+  
+  <script>
+  document.addEventListener("DOMContentLoaded", function() {
+    var url = "{{ block.settings.pdf_file | escape }}";
+    var pdfjsLib = window['pdfjs-dist/build/pdf'];
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.min.js';
+  
+    var pdfDoc = null,
+        currentPage = 1,
+        scale = 1.0,
+        canvasContainer = document.getElementById('pdf-viewer-{{ block.id }}'),
+        pdfContainer = document.querySelector('.pdf-container-{{ block.id }}'),
+        zoomInButton = document.querySelector('.zoom-in-{{ block.id }}'),
+        zoomOutButton = document.querySelector('.zoom-out-{{ block.id }}');
+  
+    function renderPage(num) {
+      pdfDoc.getPage(num).then(function(page) {
+        var viewport = page.getViewport({ scale: scale });
+        var canvas = document.createElement('canvas');
+        var ctx = canvas.getContext('2d');
+        canvas.height = viewport.height;
+        canvas.width = viewport.width;
+  
+        canvasContainer.appendChild(canvas);
+  
+        var renderContext = {
+          canvasContext: ctx,
+          viewport: viewport
+        };
+  
+        page.render(renderContext);
+      });
+    }
+  
+    function renderAllPages() {
+      canvasContainer.innerHTML = '';
+      for (var num = 1; num <= pdfDoc.numPages; num++) {
+        renderPage(num);
+      }
+    }
+  
+    function adjustScale() {
+      if (pdfDoc) {
+        pdfDoc.getPage(1).then(function(page) {
+          var containerWidth = pdfContainer.clientWidth;
+          var viewport = page.getViewport({ scale: 1 });
+          scale = containerWidth / viewport.width;
+          renderAllPages();
+        });
+      }
+    }
+  
+    function zoomIn() {
+      scale *= 1.2;
+      renderAllPages();
+    }
+  
+    function zoomOut() {
+      scale /= 1.2;
+      renderAllPages();
+    }
+  
+    pdfjsLib.getDocument(url).promise.then(function(pdfDoc_) {
+      pdfDoc = pdfDoc_;
+      adjustScale();
+    });
+  
+    window.addEventListener('resize', adjustScale);
+  
+    pdfContainer.style.overscrollBehavior = 'contain';
+    
+    let lastScrollTop = 0;
+    pdfContainer.addEventListener('scroll', function(e) {
+      let st = pdfContainer.scrollTop;
+      if (st <= 0 || st + pdfContainer.offsetHeight >= pdfContainer.scrollHeight) {
+        pdfContainer.style.overscrollBehavior = 'auto';
+      } else {
+        pdfContainer.style.overscrollBehavior = 'contain';
+      }
+      lastScrollTop = st <= 0 ? 0 : st;
+    }, false);
+  
+    zoomInButton.addEventListener('click', zoomIn);
+    zoomOutButton.addEventListener('click', zoomOut);
+  });
+  </script>
+
+{%- endif -%}

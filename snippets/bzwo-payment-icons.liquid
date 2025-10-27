@@ -1,0 +1,111 @@
+{% comment %}
+
+ Made by BUZZWOO!
+ Usage:
+   {%- render 'bzwo-payment-icons',
+        text: 'TEXT', (Information text)
+        font-weight: 100-900, (Fontweight of the information text)
+        filter: TRUE/FALSE, (If true: only shown enabled payment icons)
+        space: INT, (
+        direction: 'up'/'normal',
+        position: 'start'/'center'/'end',
+        gap: INT, (Gap between the icons)
+        gray: INT (Level of the grayscale),
+   -%}
+ {% endcomment %}
+
+{%- liquid
+ assign preferred_order = 'paypal, visa, maestro, american_express, apple_pay, google_pay'
+ assign payment_types = preferred_order | split: ', '
+ assign text = text
+ assign font-weight = font-weight
+ assign use_filter = filter
+ assign grid = direction
+ assign block_space = space
+ assign pos = position
+ assign gap = gap
+ assign grayscale = gray
+
+
+ if grid != 'normal'
+  assign revert = true
+ else
+  assign revert = false
+ endif
+-%}
+
+
+{% style %}
+.payment-icons_container {
+ display: flex;
+ align-items: center;
+ margin-block-end: {{block_space}}px;
+ overflow: hidden;
+}
+
+
+.payment-icons_container.normal {
+ flex-direction: row;
+ gap: 10px;
+}
+.payment-icons_container.revert {
+ flex-direction: column;
+}
+
+
+.payment-icons_container.start {
+ justify-content: flex-start;
+}
+.payment-icons_container.center {
+ justify-content: center;
+}
+.payment-icons_container.end {
+ justify-content: flex-end;
+}
+
+
+.payment-icons_container .icons svg {
+ filter: grayscale({{ grayscale }});
+}
+
+
+.payment-icons_container .icons {
+ display: flex;
+ align-items: center;
+ gap: {{ gap }}px;
+}
+
+
+.payment-icons_container.revert p {
+ margin-top: 0 !important;
+ margin-block: 15px;
+}
+
+
+.payment-icons_container h4 {
+ font-weight: {{ font-weight }};
+ font-size: calc(var(--font-size-heading-4) - .4em);
+}
+{% endstyle %}
+
+
+<div class="payment-icons_container
+{% if revert -%} revert {% else %} normal {% endif %}
+{% if pos == 'start' %} start {% elsif pos == 'center' %} center {% elsif pos == 'end' %} end {% endif %}
+" style="margin-top: 0;" {{ block.shopify_attributes }}>
+{%- unless text == blank -%}
+ <p>{{ text }}</p>
+{%- endunless -%}
+
+<div class="icons"> 
+ {%- for type in payment_types -%}
+   {%- if use_filter -%}
+     {%- if shop.enabled_payment_types contains type -%}
+       {{ type | payment_type_svg_tag: class:'payment-icon' }}
+     {%- endif -%}
+   {%- else -%}
+       {{ type | payment_type_svg_tag: class:'payment-icon' }}
+   {%- endif -%}
+ {%- endfor -%}           
+</div>
+</div>

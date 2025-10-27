@@ -1,0 +1,98 @@
+{% comment %}
+  @Made by BUZZWOO!
+{% endcomment %}
+{%- liquid
+ assign truncate_breakpoint = breakpoint
+ assign break_point_min = truncate_breakpoint | minus: 1
+ assign text = richtext
+ assign text_length = text | size
+ assign shortened_text = text | strip_html | truncate: truncate_breakpoint
+  if id == blank
+   assign id = 0
+ endif
+-%}
+
+<div class="truncate-container block-{{ id }}">
+ {% if text_length > break_point_min %}
+   <div class="truncate-short__container">
+   <p> {{ shortened_text }} </p>
+   </div>
+   <div class="truncate-full__container hide">
+     {{ text }}
+   </div>
+   <div class="button-container">
+     <span class="tbt show-more_button">mehr anzeigen</span>
+     <span class="tbt show-less_button hide">weniger anzeigen</span>
+   </div>
+ {% else %}
+   <div class="truncate-full__container">
+     {{ text }}
+   </div>
+ {% endif %}
+</div>
+
+<script>
+ document.addEventListener('DOMContentLoaded', function () {
+   const showMoreButton = document.querySelector('.block-{{ id }} .show-more_button');
+   const showLessButton = document.querySelector('.block-{{ id }} .show-less_button');
+   const truncateDescription = document.querySelector('.block-{{ id }} .truncate-short__container');
+   const fullDescription = document.querySelector('.block-{{ id }} .truncate-full__container');
+   const truncateContainer = document.querySelector('.block-{{ id }} .truncate-container');
+
+
+   function toggleVisibility(showFull) {
+     if (!truncateDescription || !fullDescription || !showMoreButton || !showLessButton) {
+       console.error('One or more elements are missing.');
+       return;
+     }
+
+
+     if (showFull) {
+       truncateDescription.classList.add('hide');
+       fullDescription.classList.remove('hide');
+       showMoreButton.classList.add('hide');
+       showLessButton.classList.remove('hide');
+     } else {
+       truncateDescription.classList.remove('hide');
+       fullDescription.classList.add('hide');
+       showMoreButton.classList.remove('hide');
+       showLessButton.classList.add('hide');
+     }
+
+
+     if (truncateContainer) {
+       window.scrollTo({
+         top: truncateContainer.offsetTop,
+         behavior: 'smooth',
+       });
+     }
+   }
+
+   if (showMoreButton) {
+     showMoreButton.addEventListener('click', () => toggleVisibility(true));
+   }
+
+
+   if (showLessButton) {
+     showLessButton.addEventListener('click', () => toggleVisibility(false));
+   }
+ });
+</script>
+
+
+{% style %}
+ .button-container {
+   margin-top: 30px;
+   cursor: pointer;
+   text-decoration: none;
+ } 
+
+ .hide {
+   display: none !important;
+ }
+
+ .tbt {
+   text-decoration: underline;
+   coursor: pointer;
+ }
+{% endstyle %}

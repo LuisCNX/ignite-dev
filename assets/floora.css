@@ -1,0 +1,42 @@
+<div class="mb-15 no-js-hidden" id="price-{{ section.id }}" aria-live="polite" aria-atomic="true" role="status" {{ block.shopify_attributes }}>
+  {% if block.settings.price_type == "price_per_unit" %}
+    {%- liquid
+      assign package_price_in_cents = product.price
+      assign package_content = product.metafields.custom.paketinhalt
+      assign compare_price_in_cents = product.compare_at_price
+      assign sale_color = block.settings.price_color
+      assign price_class = block.settings.text_size
+
+      assign unit = product.metafields.custom.masseinheit | default: ""
+      if unit == "Quadratmeter"
+        assign unit_label = "m²"
+      elsif unit == "Laufmeter"
+        assign unit-label = "lfm"
+      elsif unit == "Stück"
+        assign unit_label = "Stück"
+      elsif unit == "VPE"
+        assign unit_label = "VPE"
+      elsif unit == "Gebinde"
+        assign unit_label = "Gebinde"
+      endif
+    -%}
+
+    <div class="modular-price_container" {{ block.shopify_attributes }}>
+      <!-- Preisanzeige entfernt -->
+
+      <!-- Mengen-Auswahl und In-den-Warenkorb-Button -->
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between;">
+        <form method="post" action="/cart/add" style="display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;">
+          <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+          <label for="quantity-{{ product.id }}">Menge:</label>
+          <input type="number" id="quantity-{{ product.id }}" name="quantity" value="1" min="1" style="width: 50px;">
+          <button type="submit" class="btn btn-primary">In den Warenkorb</button>
+        </form>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- Alternative Preisanzeige entfernt -->
+  {% endif %}
+</div>
+

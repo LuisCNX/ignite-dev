@@ -1,0 +1,337 @@
+{% comment %} 
+        _
+       (o>    Who ever reads this, ignore the 62 variable's please  .__.
+       //\    I clean up asap
+       V_/_   
+{% endcomment %}
+
+{%- liquid
+  assign block = blocks_item
+  assign product = products_item
+
+  # Title settings
+  assign title_text_qm = block.settings.title_text_qm
+  assign title_text_lfm = block.settings.title_text_lfm
+  assign title_color = block.settings.title_color
+  assign title_lt_spacing = block.settings.title_letter_spacing
+  assign title_font_weight = block.settings.title_font_weight
+  assign title_capital = block.settings.title_capital
+  assign title_text_style = block.settings.title_text_style
+  assign title_use_underline = block.settings.title_use_underline
+  assign title_margin_top = block.settings.title_margin_top
+  assign title_margin_bottom = block.settings.title_margin_bottom
+
+  # Info settings
+  assign info_text_qm = block.settings.info_text_qm
+  assign info_text_lfm = block.settings.info_text_lfm
+  assign info_color = block.settings.info_color
+  assign info_lt_spacing = block.settings.info_letter_spacing
+  assign info_font_weight = block.settings.info_font_weight
+  assign info_capital = block.settings.info_capital
+  assign info_text_style = block.settings.info_text_style
+  assign info_margin_top = block.settings.info_margin_top
+  assign info_margin_bottom = block.settings.info_margin_bottom
+  assign warning_text_qm = block.settings.warning_text_qm
+  assign warning_text_lfm = block.settings.warning_text_lfm
+
+  # Input settings
+  assign input_width = block.settings.input_width
+  assign input_border_radius = block.settings.input_border_radius
+  assign input_padding = block.settings.input_padding
+  assign input_bg = block.settings.input_bg
+  assign input_outline_style = block.settings.input_outline_style
+  assign input_outline_color = block.settings.input_outline_color
+  assign input_text_font_size = block.settings.input_text_font_size
+  assign input_text_color = block.settings.input_text_color
+  assign inpute_use_shadow = block.settings.input_use_shadow
+
+  # Verschnitt settings
+  assign verschnitt_use = block.settings.verschnitt_use
+  assign verschnitt_text = block.settings.verschnitt_text
+  assign verschnitt_color = block.settings.verschnitt_color
+  assign verschnitt_lt_spacing = block.settings.verschnitt_letter_spacing
+  assign verschnitt_font_weight = block.settings.verschnitt_font_weight
+  assign verschnitt_capital = block.settings.verschnitt_capital
+  assign verschnitt_text_style = block.settings.verschnitt_text_style
+  assign verschnitt_margin_top = block.settings.verschnitt_margin_top
+  assign verschnitt_margin_bottom = block.settings.verschnitt_margin_bottom   
+
+  # Button settings
+  assign button_text = block.settings.button_text
+  assign button_bg = block.settings.button_bg
+  assign button_bg_hover = block.settings.button_bg_hover
+  assign button_color = block.settings.button_color
+  assign button_border_radius = block.settings.button_border_radius
+  assign button_bg = block.settings.button_bg
+  assign button_inline_padding = block.settings.button_inline_padding
+  assign button_block_padding = block.settings.button_block_padding
+  assign button_margin_top = block.settings.button_margin_top
+  assign button_margin_bottom = block.settings.button_margin_bottom
+
+  # Result settings
+  assign result_text_qm_before = block.settings.result_text_qm_before
+  assign result_text_qm_after = block.settings.result_text_qm_after
+  assign result_text_lfm_before = block.settings.result_text_lfm_before
+  assign result_text_lfm_after = block.settings.result_text_lfm_after
+  assign result_color = block.settings.result_color
+  assign result_lt_spacing = block.settings.result_letter_spacing
+  assign result_font_weight = block.settings.result_font_weight
+  assign result_capital = block.settings.result_capital
+  assign result_text_style = block.settings.result_text_style
+  assign result_margin_top = block.settings.result_margin_top
+  assign result_margin_bottom = block.settings.result_margin_bottom
+
+  # Section settings
+  assign section_text_align = block.settings.section_text_align
+  assign section_use_shadow = block.settings.section_use_shadow
+  assign section_bg = block.settings.section_bg
+  assign section_border_radius = block.settings.section_border_radius
+  assign section_block_padding = block.settings.section_block_padding
+  assign section_inline_padding = block.settings.section_inline_padding
+  assign section_margin_top = block.settings.section_margin_top
+  assign section_margin_bottom = block.settings.section_margin_bottom
+  assign section_visibility = block.settings.visibility
+
+  # Calculator settings
+  assign packet_calculator_type = block.settings.packet_calculator_type
+  assign packet_unit = block.settings.packet_unit
+
+  if packet_calculator_type == 'qm'
+    assign result_text_before = result_text_qm_before
+    assign result_text_after = result_text_qm_after
+    assign warning_text = warning_text_qm
+    assign title_text = title_text_qm
+    assign info_text = info_text_qm
+  elsif packet_calculator_type == 'lfm'
+    assign result_text_before = result_text_lfm_before
+    assign result_text_after = result_text_lfm_after
+    assign warning_text = warning_text_lfm
+    assign title_text = title_text_lfm
+    assign info_text = info_text_lfm
+  endif
+-%}
+
+{% if packet_unit != blank and packet_calculator_type == 'qm' or packet_calculator_type == 'lfm' %}
+
+<div class="berechnen-container">
+  <div class="berechnen-inner-container {{ section_visibility }} {% if section_use_shadow == true %}berechnen-shadow{% endif %}" {{ block.shopify_attributes }}>
+    {%- if title_text != blank -%}
+      <span class="berechnen-title">{{ title_text }}</span>
+    {%- endif -%} 
+
+    {%- if info_text != blank -%}
+      <label for="berechnen-flaeche" class="berechnen-label" style="font-size: 1.5rem;">{{ info_text }}</label>
+    {%- endif -%}
+    
+    <input inputmode="numeric" pattern="[0-9]*" id="berechnen-flaeche" class="berechnen-input">
+
+    {%- if verschnitt_use == true -%}
+      <div class="berechnen-checkbox">
+        <input type="checkbox" id="verschnitt" name="verschnitt" class="{% if input_use_shadow == true %}berechnen-input-shadow{% endif %}">
+        <label for="verschnitt" class="verschnitt">10% {{ verschnitt_text }}</label>
+      </div>
+    {%- endif -%}
+
+    {%- if button_text != blank -%}
+      <button onclick="berechnen()" class="berechnen-button">{{ button_text }}</button>
+    {%- endif -%}
+
+    <div id="berechnen-ergebnis" class="berechnen-result"></div>
+    <div id="berechnen-buy-button" class="berechnen-buy-button" style="padding: 1rem;">
+      {% render 'modified-buy-buttons', 
+        block: block, 
+        product: product, 
+        product_form_id: product_form_id, 
+        section_id: section.id, 
+        show_pickup_availability: false, 
+        show_price: false %}
+    </div>
+  </div>
+</div>
+
+<script>
+  function berechnen() {
+    var flaeche = document.getElementById("berechnen-flaeche").value;
+    var paketInhalt = parseFloat("{{ packet_unit }}");
+    var verschnitt = document.getElementById("verschnitt").checked;
+    
+    flaeche = flaeche.replace(",", ".");
+    flaeche = parseFloat(flaeche);
+    if (isNaN(flaeche)) {
+      document.getElementById("berechnen-ergebnis").innerHTML = "{{ warning_text }}";
+      document.getElementById("berechnen-ergebnis").style.color = "#e04c4c";
+      return;
+    }
+    
+    if(flaeche == 0) {
+      document.getElementById("berechnen-ergebnis").innerHTML = "{{ warning_text }}";
+      document.getElementById("berechnen-ergebnis").style.color = "#e04c4c";
+      return;
+    }
+    
+    if (verschnitt) {
+      flaeche = flaeche * 1.1; // 10% Verschnitt hinzufügen
+    }
+    
+    var pakete = Math.ceil(flaeche / paketInhalt);
+    document.getElementById("berechnen-ergebnis").innerHTML = "{{ result_text_before }}" + " " + pakete + " " + "{{ result_text_after }}";
+
+    // Find quantity input and update its value
+    var quantityInput = document.querySelector('#Quantity-{{ section.id }}-inline');
+    if (quantityInput) {
+      quantityInput.value = pakete;
+    }
+  }
+</script>
+
+{% style %}
+  .berechnen-container {
+    font-family: Arial, sans-serif;
+    background-color: {{ block.settings.section_bg }};
+    color: #333;
+    margin-block-start: {{ section_margin_top }}px;
+    margin-block-end: {{ section_margin_bottom }}px;
+    margin-inline: 0;
+    padding: 0;
+    margin-bottom: 2rem;
+  }
+
+  .berechnen-inner-container {
+    max-width: fit-content;
+    margin: 0 auto;
+    padding-inline: {{section_inline_padding}}px;
+    padding-block: {{ section_block_padding }}px;
+    border-radius: {{section_border_radius}}px;
+    text-align: {{ section_text_align }};
+  }
+
+  .berechnen-shadow {
+    box-shadow: 0 0 10px rgb(0 0 0 / 9%);
+  }
+
+  .berechnen-title {
+    font-size: 1.9rem;
+    {%- if title_use_underline == true -%}
+      text-decoration: underline;
+      text-underline-offset: 6px;
+      text-decoration-color: rgb(0 0 0 / 7%);
+      text-decoration-thickness: .1px;
+    {%- endif -%}
+    color: {{title_color}};
+    text-align: {{ section_text_align }};
+    letter-spacing: {{ title_lt_spacing }}px;
+    text-transform: {{title_capital}};
+    font-style: {{title_text_style}};
+    font-weight: {{title_font_weight}};
+    margin-block-start: {{title_margin_top}}px;
+    margin-block-end: {{title_margin_bottom}}px;
+  }
+  
+  .berechnen-label {
+    display: block;
+    color: {{info_color}};
+    font-variant-caps: all-petite-caps;
+    font-size: 1.5rem !important;
+    letter-spacing: {{info_lt_spacing}}px;
+    text-transform: {{info_capital}};
+    font-style: {{info_text_style}};
+    font-weight: {{info_font_weight}};
+    margin-block-start: {{info_margin_top}}px; 
+    margin-block-end: {{info_margin_bottom}}px;
+  }
+  
+  .berechnen-input {
+    padding: {{input_padding}}px;
+    border-radius: {{input_border_radius}}px;
+    border: none;
+    background-color: {{input_bg}};
+    width: {{input_width}}%;
+    outline-style: {{input_outline_style}};
+    outline-color: {{input_outline_color}};
+    max-width: 400px;
+    font-size: 1.2rem;
+    color: {{input_text_color}};
+  }
+
+  .berechnen-input-shadow {
+    box-shadow: 0 0 2px 0px rgb(0 0 0 / 17%); 
+  }
+
+  .berechnen-checkbox {
+    margin-block-start: {{verschnitt_margin_top}}px;
+    margin-block-end: {{verschnitt_margin_bottom}}px;
+  }
+     
+  .verschnitt {
+    color: {{verschnitt_color}};
+    letter-spacing: {{verschnitt_lt_spacing}}px;
+    text-transform: {{verschnitt_capital}};
+    font-style: {{verschnitt_text_style}};
+    font-weight: {{verschnitt_font_weight}};
+    font-size: 14px;
+  }
+  
+  .berechnen-button {
+    background-color: {{button_bg}};
+    color: {{button_color}};
+    border-color: transparent;
+    border-radius: {{ button_border_radius }}px;
+    font-size: 1.35rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    padding-inline: {{ button_inline_padding }}px;
+    padding-block: {{ button_block_padding }}px;
+    margin-block-start: {{button_margin_top}}px;
+    margin-block-end: {{button_margin_bottom}}px;
+  }
+
+  .berechnen-button:hover {
+    background-color: {{button_bg_hover}};
+    scale: 1.05
+  }
+  
+  .berechnen-result {
+    font-weight: {{result_font_weight}};
+    font-family: Arial, sans-serif;
+    font-size: 2rem;
+    margin-block-start: {{result_margin_top}}px;
+    margin-block-end: {{result_margin_bottom}}px;
+    color: {{result_color}};
+    letter-spacing: {{result_lt_spacing}};
+    text-transform: {{result_capital}};
+    font-style: {{result_text_style}};
+  }
+{% endstyle %}
+
+{% else %}
+  {% if request.design_mode %}
+    <div class="berechnen-container">
+      <div class="berechnen-inner-container">
+        <p class="berechnen-text">Paket Inhalt is empty, or Paket-Rechner-Typ is not set.</p>
+        <p class="berechnen-text">This block will not be visible on the live site.</p>
+      </div>
+    </div>
+  {% endif %}
+
+  <style>
+    .berechnen-container {
+      background-color: #d45353;
+      border-radius: 10px;
+      padding: 1rem;
+    }
+
+    .berechnen-text {
+      color: #fff;
+    }
+  </style>
+
+  {% comment %} Show buy button if no calculator {% endcomment %}
+  {% render 'modified-buy-buttons', 
+    block: block, 
+    product: product, 
+    product_form_id: product_form_id, 
+    section_id: section.id, 
+    show_pickup_availability: false, 
+    show_price: false %}
+
+{% endif %}

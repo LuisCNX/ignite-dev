@@ -1,0 +1,205 @@
+{% comment %}
+   Section made by BUZZWOO!
+   For correct functionality please use the buzzwoo truncate snippet
+{% endcomment %}
+
+
+{%- liquid
+   assign use_truncate = section.settings.use_truncate
+   assign number_of_letters = section.settings.number_of_letters
+   assign background_color = section.settings.background_color
+   assign text_color = section.settings.text_color
+
+
+   assign richtext_source = collection.description
+
+
+   assign inline_spacing = section.settings.inline_spacing
+   assign block_spacing = section.settings.block_spacing
+-%}
+
+
+<section id="{{ section.id }}" class="section section_space page-width section-{{ section.id }}" {{ section.shopify_attributes }}>
+  {%- if collection.title != blank -%}
+    <h2 class="rich-text__heading inline-richtext section-content__heading color-heading h3 self-center text-center md:self-center md:text-center scroll-trigger animate--fade-in" style="margin-bottom: 0;">{{ collection.title }}</h2>
+  {%- endif -%}
+  {%- if collection.description != blank -%}
+     <div class="description__container rte" style="padding-block-start: 0;">
+         {%- if use_truncate -%}
+           {%-  
+             render 'truncate',
+             breakpoint: number_of_letters,
+             richtext: richtext_source,
+            id: section.id
+           -%}
+         {%- else -%}
+             {{- richtext_source -}}
+         {%- endif -%}
+   </div>
+  {%- endif -%}
+</section>
+
+{% style %}
+ .description__container {
+   display: block;
+   padding-block: {{ block_spacing }}px;
+   text-align: center;
+   background-color: {{ background_color }};
+   color: {{ text_color }};
+   border: 1px solid transparent; 
+   border-radius: 5px;
+   margin-bottom: 20px;
+   justify-content: center;
+   text-align: center;
+   --button-space: 12px;
+ }
+ .section_space {
+   margin-block-start: 3rem;
+ } 
+ .description__container .button-container {
+   margin-top: var(--button-space);
+ }
+
+ .description__container .truncate-container {
+   padding-inline: calc({{ inline_spacing }}px + 20px);
+   /* overflow-x: hidden; */
+ }
+ .tbt {
+   text-decoration: underline;
+   text-underline-offset: 3px;
+ }
+
+
+ @media screen and (max-width: 767px) {
+   .description__container {
+     padding-inline: 10px;
+   }
+   .description__container .button-container {
+   margin-top: calc(var(--button-space) / 2);
+   }
+ }
+
+
+ @media screen and (min-width: 768px) {
+ {%- if section.settings.usage == 'mobile'  -%}
+   .description__container {
+       display: none;
+   }
+ {%- endif -%}
+ .description__container .tbt {
+       text-underline-offset: 6px;
+       text-decoration-color: rgb(0 0 0 / 90%);
+    }  
+ }
+
+
+ .description__container .truncate-container {
+   word-wrap: break-word; /* Für lange Wörter */
+   overflow-wrap: break-word; /* Moderne Alternative */
+   white-space: normal; /* Zeilenumbruch erlauben */
+}
+
+
+.truncate-short__container {
+   white-space: normal;
+}
+
+
+@media screen and (max-width: 767px) {
+   .description__container .truncate-container, p {
+       padding-inline: 10px;
+       word-wrap: break-word;
+   }
+}
+{% endstyle %}
+
+
+{% schema %}
+{
+ "name": "Collection Description",
+ "class": "shopify-section--main-collection",
+ "tag": "section",
+ "settings": [
+   {
+     "type": "header",
+     "content": "Section Settings"
+   },
+   {
+       "type": "select",
+       "id": "usage",
+       "label": "Verwendung",
+       "options": [
+           {
+               "value": "desktop_mobile",
+               "label": "Desktop & Mobile"
+           },
+           {
+               "value": "mobile",
+               "label": "Mobile only"
+           }
+       ]
+   },
+   {
+     "type": "range",
+     "id": "block_spacing",
+     "label": "Höhenabstand",
+     "default": 20,
+     "min": 0,
+     "max": 100,
+     "step": 1
+   },
+   {
+       "type": "range",
+     "id": "inline_spacing",
+     "label": "Seitenabstand",
+     "default": 20,
+     "min": 0,
+     "max": 100,
+     "step": 1
+   },
+   {
+     "type": "color",
+     "id": "background_color",
+     "label": "Background color",
+     "default": "#f9f9f9",
+     "info": "Background color of the description container"
+   },
+   {
+     "type": "color",
+     "id": "text_color",
+     "label": "Text color",
+     "info": "Text color of the description text"
+   },
+   {
+     "type": "header",
+     "content": "Truncate Settings"
+     },
+   {
+     "type": "checkbox",
+     "id": "use_truncate",
+     "label": "Use truncate",
+     "default": false
+   },
+   {
+     "type": "range",
+       "id": "number_of_letters",
+       "label": "Number of letters",
+       "default": 100,
+       "min": 50,
+       "max": 500,
+       "step": 10,
+       "info": "Number of letters to show before truncating"
+   },
+   {
+     "type": "header",
+     "content": "Made with ♡ by BUZZWOO!"
+   }
+ ],
+ "presets": [
+   {
+     "name": "Collection Description",
+     "blocks": [ ]
+   }
+ ]
+}
+{% endschema %}

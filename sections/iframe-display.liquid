@@ -1,0 +1,413 @@
+<section id="{{ section.id }}" class="section-container section-spacing {% if section.settings.section_use_shadow %}box-shadow{% endif %} {{ section.settings.visibility }}" {{ section.shopify_attributes }}>
+  <div class="section-container__inner">
+        {%- for block in section.blocks -%}
+            {%- case block.type -%}
+
+              {%- when 'Title' -%}
+                <{{ block.settings.heading_tag }}
+                  class="inline-richtext section-content__heading color-heading{% if block.settings.heading_italic_convert != blank %} italics-{{ block.settings.heading_italic_convert }}{% endif %}{% if block.settings.heading_size == "custom" %} text-size-custom{% else %} {{ block.settings.heading_size }}{% endif %}"
+                  {% if block.settings.heading_size == "custom" %}style="--custom-font-size:{{ block.settings.heading_size_custom }}em;{% if block.settings.heading_line_height_custom != blank %}line-height: {{ block.settings.heading_line_height_custom }}em;{% endif %}"{% endif %}
+                    {{ block.shopify_attributes }}
+                >
+                  {{ block.settings.heading | replace: '++', '<br>' }}
+                </{{ block.settings.heading_tag }}>      
+
+              {%- when 'Frame' -%}
+                {%- if block.settings.use_button -%}
+                  {%- capture styling -%}
+                    background-color: {{block.settings.button_bg}};
+                    color: {{block.settings.button_color}};
+                    border-color: transparent;
+                    border-radius: {{block.settings.button_border_radius }}px;
+                    cursor: pointer;
+                    padding-inline: {{block.settings.button_inline_padding }}px;
+                    padding-block: {{block.settings.button_block_padding }}px;
+                    margin-block-start: {{block.settings.button_margin_top}}px;
+                    margin-block-end: {{block.settings.button_margin_bottom}}px;  
+                  {%- endcapture -%}
+                    <button id="startBtn" style="{{ styling }}" {{ block.shopify_attributes }}>{{ block.settings.button_text_1 }}</button>
+                    
+                    <button id="stopBtn" style="display: none; {{ styling }}" {{ block.shopify_attributes }}>{{ block.settings.button_text_2 }}</button>
+
+                    <div class="videoWrapper" {{ block.shopify_attributes }}>
+                      <iframe src="{{ block.settings.source }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                    </div>
+              {%- else -%}
+                  <div class="videoWrapper show" {{ block.shopify_attributes }} >
+                    <iframe src="{{ block.settings.source }}" width="600" height="450" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                  </div>
+              {%- endif -%}
+          {%- endcase -%}
+        {%- endfor -%}
+  </div>
+</section> 
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const startBtn = document.getElementById("startBtn");
+      const stopBtn = document.getElementById("stopBtn");
+      const videoWrapper = document.querySelector(".videoWrapper");
+
+      startBtn.addEventListener("click", function () {
+        videoWrapper.classList.add("show");
+        startBtn.style.display = "none";
+        stopBtn.style.display = "inline-block";
+      });
+
+      stopBtn.addEventListener("click", function () {
+        videoWrapper.classList.remove("show");
+        startBtn.style.display = "inline-block";
+        stopBtn.style.display = "none";
+      });
+    });
+  </script>
+
+{% style %}
+  .section-container {
+    margin-inline: 0;
+    padding: 0;
+    background-color: {{ section.settings.section_bg }};
+  }
+  .section-container__inner {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+    text-align: center;
+  }
+
+  .section-spacing {
+    margin-block-start: {{ section.settings.section_margin_top }}px;
+    margin-block-end: {{ section.settings.section_margin_bottom }}px;
+  }
+
+  .box-shadow {
+    box-shadow: 0 0 100px rgba(0, 0, 0, {{ section.settings.shadow_opacity }}%);
+  }
+
+  .videoWrapper {
+    display: none;
+    position: relative;
+    padding-bottom: 75%; /* 450/600 = 0.75 */
+    height: 0;
+    overflow: hidden;
+  }
+
+  .videoWrapper iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  #closeBtn {
+    display: none;
+    margin-top: 20px;
+  }
+
+  .show {
+    display: block !important;
+  }
+
+@media screen and (max-width: 767px) {
+  .hidden-xs {
+    display: none !important;
+  }
+}
+
+@media screen and (min-width: 768px) {
+  .visible-xs {
+    display: none !important;
+  }
+}
+{%endstyle %}
+
+{% schema %}
+  {
+    "name": "IFrame display",
+    "settings": [
+        {
+          "type": "header",
+          "content": "Section Settings"
+        },
+        {
+          "type": "range",
+          "id": "section_margin_top",
+          "label": "Section spacing top",
+          "info": "Setze den außen Abstand nach oben",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+        },
+        {
+          "type": "range",
+          "id": "section_margin_bottom",
+          "label": "Section spacing bottom",
+          "info": "Setze den außen Abstand nach unten",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+       },
+        {
+          "type": "select",
+          "id": "visibility",
+          "options": [
+            {
+              "value": "visible-xs",
+              "label": "Mobile"
+            },
+            {
+              "value": "hidden-xs",
+              "label": "Desktop"
+            },
+            {
+              "value": "",
+              "label": "Both"
+            }
+          ],
+          "default": "",
+          "info": "Lots of hidden content could be harmful for SEO.",
+          "label": "Show on"
+        },
+       {
+         "type": "header",
+         "content": "Made with ♡ by BUZZWOO!"
+       }
+    ],
+    "blocks": [
+      {
+        "type": "Title",
+        "limit": 1,
+        "name": "Title",
+        "settings": [        
+          {
+            "type": "inline_richtext",
+            "id": "heading",
+            "default": "Talk about your brand",
+            "info": "Enter ++ for a line break.",
+            "label": "Heading"
+          },
+          {
+            "type": "select",
+            "id": "heading_italic_convert",
+            "options": [
+              {
+                "value": "",
+                "label": "Off (keep as italics)"
+              },
+              {
+                "value": "light",
+                "label": "Lighter \"Text\" color"
+              },
+              {
+                "value": "accent",
+                "label": "\"Accent gradient\" color"
+              }
+            ],
+            "info": "The colors above can be set in the color schemes.",
+            "default": "",
+            "label": "Convert italic text to"
+          },
+          {
+            "type": "select",
+            "id": "heading_size",
+            "options": [
+              {
+                "value": "h4",
+                "label": "XS"
+              },
+              {
+                "value": "h3",
+                "label": "S"
+              },
+              {
+                "value": "h2",
+                "label": "M"
+              },
+              {
+                "value": "h1",
+                "label": "L"
+              },
+              {
+                "value": "h0",
+                "label": "XL"
+              },
+              {
+                "value": "hxl",
+                "label": "2XL"
+              },
+              {
+                "value": "custom",
+                "label": "Custom (set below)"
+              }
+            ],
+            "default": "h3",
+            "label": "Heading size"
+          },
+          {
+            "type": "range",
+            "id": "heading_size_custom",
+            "min": 1,
+            "max": 9,
+            "step": 0.2,
+            "unit": "rem",
+            "default": 2.4,
+            "label": "Custom heading size"
+          },
+          {
+            "type": "range",
+            "id": "heading_line_height_custom",
+            "min": 0.4,
+            "max": 2,
+            "step": 0.1,
+            "unit": "em",
+            "default": 1.2,
+            "label": "Custom line height"
+          },
+          {
+            "type": "select",
+            "id": "heading_tag",
+            "options": [
+              {
+                "value": "h1",
+                "label": "H1"
+              },
+              {
+                "value": "h2",
+                "label": "H2"
+              },
+              {
+                "value": "h3",
+                "label": "H3"
+              }
+            ],
+            "default": "h2",
+            "info": "For SEO purposes, there should only be one H1 tag on the page.",
+            "label": "Heading tag"
+          }
+        ]
+      },
+      {
+        "type": "Frame",
+        "name": "Frame",
+        "limit": 1,
+        "settings": [
+          {
+            "type": "header",
+            "content": "IFrame Settings"
+          },
+          {
+            "type": "url",
+            "id": "source",
+            "label": "Frame source"
+          },
+          {
+            "type": "header",
+            "content": "Button Settings"
+          },
+          {
+            "type": "checkbox",
+            "id": "use_button",
+            "label": "Enable Button",
+            "default": true
+          },
+          {
+          "type": "text",
+          "id": "button_text_1",
+          "label": "Start button text",
+          "default": "Tour starten"
+        },
+        {
+          "type": "text",
+          "id": "button_text_2",
+          "label": "Stop button text",
+          "default": "Tour stoppen"
+        },
+        {
+          "type": "color",
+          "id": "button_bg",
+          "label": "Button farbe",
+          "default": "#2f302e"
+        },
+        {
+          "type": "color",
+          "id": "button_bg_hover",
+          "label": "Button hover farbe",
+          "default": "#2f302e"
+        },
+        {
+          "type": "color",
+          "id": "button_color",
+          "label": "Textfarbe",
+          "default": "#fff"
+        },
+        {
+          "type": "range",
+          "id": "button_border_radius",
+          "label": "Border radius",
+          "unit": "px",
+           "min": 0,
+           "max": 50,
+           "step": 1,
+           "default": 10
+        },
+        {
+          "type": "range",
+          "id": "button_inline_padding",
+          "label": "Padding inline",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_block_padding",
+          "label": "Padding block",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_top",
+          "label": "spacing top",
+          "info": "Setze den außen Abstand nach oben",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+        },
+        {
+          "type": "range",
+          "id": "button_margin_bottom",
+          "label": "spacing bottom",
+          "info": "Setze den außen Abstand nach unten",
+          "unit": "px",
+           "min": 0,
+           "max": 100,
+           "step": 5,
+           "default": 0
+        } 
+        ]
+      }
+    ],
+    "disabled_on": {
+      "groups": ["header", "footer", "aside"]
+    },
+    "presets": [
+      {
+        "name": "IFrame display",
+        "category": "Custom"
+      }
+    ]
+  }
+{% endschema %}

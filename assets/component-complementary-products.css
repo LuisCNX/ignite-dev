@@ -1,0 +1,101 @@
+<div class="mb-15 no-js-hidden" id="price-{{ section.id }}" aria-live="polite" aria-atomic="true" role="status" {{ block.shopify_attributes }}>
+  {% if block.settings.price_type == "price_per_unit" %}
+    {%- liquid
+      assign package_price_in_cents = product.price
+      assign package_content = product.metafields.custom.paketinhalt
+      assign compare_price_in_cents = product.compare_at_price
+      assign sale_color = block.settings.price_color
+      assign price_class = block.settings.text_size
+     
+
+  assign unit = product.metafields.custom.masseinheit | default: ""
+  if unit == "Quadratmeter"
+    assign unit_label = "m²"
+  elsif unit == "Laufmeter"
+    assign unit-label = "lfm"
+  elsif unit == "Stück"
+    assign unit_label = "Stück"
+  elsif unit == "VPE"
+    assign unit_label = "VPE"
+  elsif unit == "Gebinde"
+    assign unit_label = "Gebinde"
+  endif
+
+    -%}
+
+    <div class="modular-price_container" {{ block.shopify_attributes }}>
+    {% if package_price_in_cents %}
+      {% if package_content and package_content > 0 %}
+        {% assign package_price_in_euros = package_price_in_cents | divided_by: 100.00 %}
+        {% assign price_per_unit = package_price_in_euros | divided_by: package_content %}
+        {% assign price_per_unit_formatted = price_per_unit | round: 2 %}
+
+        {% assign compare_price_per_unit_formatted = 0 %}
+        {% if compare_price_in_cents %}
+          {% assign compare_price_in_euros = compare_price_in_cents | divided_by: 100.00 %}
+          {% assign compare_price_per_unit = compare_price_in_euros | divided_by: package_content %}
+          {% assign compare_price_per_unit_formatted = compare_price_per_unit | round: 2 %}
+        {% endif %}
+
+        <span class="price {%- if price_class %} {{ price_class }}{% endif -%}" 
+          {% if compare_price_per_unit_formatted > 0 and sale_color != blank and sale_color.alpha != 0 %}
+            style="color: rgb({{ sale_color.red }},{{ sale_color.green }},{{ sale_color.blue }})"
+          {% endif %}>
+          {{ price_per_unit_formatted }} {{ unit_label }}€
+        </span>
+        
+        {% if compare_price_per_unit_formatted > 0 %}
+          <span style="font-size: 1.1em; color: #555; text-decoration: line-through;">
+            {{ compare_price_per_unit_formatted }} {{ unit_label }}€
+          </span>
+        {% endif %}
+
+        <p style="font-size: 0.8em; color: #555; margin-top: 2px !important; margin-bottom: 0 !important;">
+          {% if unit == "Laufmeter" %}
+            Preis pro Leiste: {{ package_price_in_euros }}€
+          {% else %}
+            Preis pro Paket: {{ package_price_in_euros }}€
+          {% endif %}
+        </p>
+
+      {% else %}
+        {% assign package_price_in_euros = package_price_in_cents | divided_by: 100.00 %}
+        <strong style="font-size: 1.3em; color: #000;">Preis: {{ package_price_in_euros }}€</strong>
+        
+        {% if compare_price_in_cents %}
+          {% assign compare_price_in_euros = compare_price_in_cents | divided_by: 100.00 %}
+          <span style="font-size: 1.1em; color: #555; padding-inline-start: 5px; text-decoration: line-through; color: rgb(42 39 39)">
+            {{ compare_price_in_euros }}€
+          </span>
+        {% endif %}
+      {% endif %}
+    {% else %}
+      {% if request.design_mode %}
+        <b>Preisangabe fehlt</b>
+      {% endif %}
+    {% endif %}
+
+    <!-- Mengen-Auswahl und In-den-Warenkorb-Button für vorgeschlagene Artikel -->
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: space-between;">
+      <form method="post" action="/cart/add" style="display: flex; align-items: center; gap: 5px; flex-wrap: nowrap;">
+        <input type="hidden" name="id" value="{{ product.selected_or_first_available_variant.id }}">
+        <label for="quantity-{{ product.id }}">Menge:</label>
+        <input type="number" id="quantity-{{ product.id }}" name="quantity" value="1" min="1" style="width: 50px;">
+        <button type="submit" class="btn btn-primary">In den Warenkorb</button>
+      </form>
+    </div>
+
+    </div>
+
+  {% else %}
+    {%- render 'price',
+      product: product,
+      use_variant: true,
+      price_class: block.settings.text_size,
+      sale_color: block.settings.price_color
+    -%}
+  {% endif %}
+</div>
+
+
+

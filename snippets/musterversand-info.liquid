@@ -1,0 +1,68 @@
+{%- unless block == empty -%}
+  {%- assign button_link = block.settings.button_link -%}
+  {%- if block.settings.product_link != blank -%}
+    {%- assign button_link = block.settings.product_link.url -%}
+  {%- endif -%}
+
+  {% if button_link != blank %}
+    <div class="musterversand-container text-center" {{ block.shopify_attributes }}>
+      {%- unless block.settings.title == blank -%}
+        <h3 class="rich-text__heading inline-richtext section-content__heading color-heading h4">
+          {{ block.settings.title }}
+        </h3>
+      {%- endunless -%}
+
+      {%- unless block.settings.text == blank -%}
+        <div class="rte">
+          {{ block.settings.text }}
+        </div>
+      {%- endunless -%}
+
+      {%- unless block.settings.button_text == blank -%}
+        <a href="{{ button_link }}" class="button button--primary">
+          {{ block.settings.button_text }}
+        </a>
+      {%- endunless -%}
+    </div>
+  {% endif %}
+
+  {%- style -%}
+    .musterversand-container {
+      background-color: #E7E8D6;
+      padding: 1.5rem;
+      padding-bottom: 3rem; /* 👈 Mehr Abstand nach unten */
+      border-radius: 8px;
+
+      max-width: 800px;
+      width: 100%;
+      margin-left: auto;
+      margin-right: auto;
+
+      box-sizing: border-box;
+      text-align: center;
+    }
+
+    .musterversand-container .button,
+    .musterversand-container .button:hover {
+      background-color: {{ block.settings.button_bg }};
+      color: {{ block.settings.button_color }};
+      box-shadow: none !important;
+    }
+
+    @media screen and (max-width: 767px) {
+      .musterversand-container {
+        padding-left: 1rem;   /* 👈 Etwas mehr nach links */
+        padding-right: 0.5rem; /* 👈 Weniger rechts */
+        padding-bottom: 3rem;  /* 👈 Gleich wie oben */
+        margin-left: 0;
+        margin-right: 0;
+      }
+
+      .musterversand-container .button {
+        width: 100%;
+        display: block;
+        padding: 1rem;
+      }
+    }
+  {%- endstyle -%}
+{%- endunless -%}
