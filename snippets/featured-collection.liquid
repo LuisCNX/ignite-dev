@@ -96,7 +96,7 @@
     assign show_mobile_slider = true
     assign columns_desktop = products_desktop_slider | default: 2
     assign columns_mobile = products_mobile_slider | default: 2
-    assign section.settings.full_width = true
+    assign renamed_variable_section_2e_settings_2e_full_width = true
     endif 
   -%}
   
@@ -268,4 +268,13 @@
       </slider-component>
     </div>
   </div>
-{%- endif -%}
+{%- endif -%}{%- comment -%}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "    assign section.settings.full_width = true"
+  to: "    assign renamed_variable_section_2e_settings_2e_full_width = true"
+  position: 3957..4025
+{%- endcomment -%}

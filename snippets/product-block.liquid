@@ -1300,17 +1300,7 @@
 {%- elsif block.type == "packet-calculator"-%}
    {%- render 'packet-calculator', blocks_item: block, products_item: product, product_form_id: product_form_id -%}
 {%- elsif block.type == "bzwo_payment-icons" -%}
-   {%- render 'bzwo-payment-icons',
-        text: block.settings.text,
-        font-weight: block.settings.font-weight,
-        filter: block.settings.use_filter,
-        space: block.settings.container_spacing, (
-        direction: block.settings.position_text,
-        position: block.settings.position,
-        gap: block.settings.spacing, 
-        gray: block.settings.grayscale,
-        block: block
-   -%}
+   {%- render 'bzwo-payment-icons', text: block.settings.text, font-weight: block.settings.font-weight, filter: block.settings.use_filter, space: block.settings.container_spacing, direction: block.settings.position_text, position: block.settings.position, gap: block.settings.spacing, gray: block.settings.grayscale, block: block -%}
 {%- elsif block.type == "deliveryDate" -%}
   {%- render 'delivery-date', block: block, product: product -%}
 {%- elsif block.type == 'highlights' -%}
@@ -1334,3 +1324,20 @@
   </div>
 
 {%- endif -%}
+{% comment %}
+
+This file has been rewritten to preserve the original behavior.
+
+---
+Changes:
+- from: "{%- render 'bzwo-payment-icons',\n        text: block.settings.text,\n        font-weight:
+    block.settings.font-weight,\n        filter: block.settings.use_filter,\n        space:
+    block.settings.container_spacing, (\n        direction: block.settings.position_text,\n
+    \       position: block.settings.position,\n        gap: block.settings.spacing,
+    \n        gray: block.settings.grayscale,\n        block: block\n   -%}"
+  to: "{%- render 'bzwo-payment-icons', text: block.settings.text, font-weight: block.settings.font-weight,
+    filter: block.settings.use_filter, space: block.settings.container_spacing, direction:
+    block.settings.position_text, position: block.settings.position, gap: block.settings.spacing,
+    gray: block.settings.grayscale, block: block -%}"
+  position: 62818..63148
+{% endcomment %}
